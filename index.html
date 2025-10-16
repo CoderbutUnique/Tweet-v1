@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Eliza BioAgent Demo</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f0f4f8; padding: 20px; }
+  #tweetBox { border: 1px solid #ccc; padding: 20px; background: #fff; max-width: 600px; margin: auto; }
+  button { padding: 10px 20px; margin-top: 10px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<h2 style="text-align:center;">Eliza BioAgent Demo</h2>
+<div id="tweetBox">
+  <p id="tweetText">Click "Generate Tweet" to create a biotech tweet.</p>
+  <button id="generateBtn">Generate Tweet</button>
+</div>
+
+<script>
+  // Demo/OpenRouter API Key (as given)
+  const OPENAI_API_KEY = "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";
+  const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
+
+  // Optional: fallback templates if API fails
+  const templates = [
+    "Breakthrough in gene editing could revolutionize biotech!",
+    "Synthetic biology is shaping the future of medicine.",
+    "CRISPR research shows promising results in disease prevention.",
+    "Biotech innovation: Harnessing microbes for sustainable energy.",
+    "Next-gen vaccines are being developed using AI insights."
+  ];
+
+  async function generateTweet() {
+    let tweet = "";
+
+    try {
+      // OpenRouter AI call
+      const response = await fetch(`${OPENROUTER_BASE_URL}/responses`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${OPENAI_API_KEY}`
+        },
+        body: JSON.stringify({
+          model: "gpt-4.1-mini",
+          input: "Generate a short biotech-themed tweet"
+        })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        tweet = data.output[0].content[0].text.slice(0, 280);
+      } else {
+        console.warn("OpenRouter API failed, using template");
+        tweet = templates[Math.floor(Math.random() * templates.length)];
+      }
+    } catch (err) {
+      console.warn("Error generating tweet:", err);
+      tweet = templates[Math.floor(Math.random() * templates.length)];
+    }
+
+    document.getElementById("tweetText").innerText = tweet;
+    console.log("Generated tweet:", tweet);
+  }
+
+  document.getElementById("generateBtn").addEventListener("click", generateTweet);
+</script>
+
+</body>
+</html>
